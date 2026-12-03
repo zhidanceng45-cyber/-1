@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>爆款选题拆解助手 · B站教育区</title>
+<style>
+:root{
+  --ink:#1f2a37; --sub:#5b6b7c; --line:#e3e9f0; --bg:#f4f7fa; --card:#ffffff;
+  --blue:#2f6fb2; --blue-d:#1d4e80; --gold:#c99a2e; --green:#2e8b6a; --red:#c04a3a;
+  --tag:#eef4fa; --tag-t:#2f6fb2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px 64px}
+header.hero{background:linear-gradient(135deg,#1d4e80 0%,#2f6fb2 60%,#3e83c4 100%);color:#fff;border-radius:16px;padding:36px 36px 30px;margin-bottom:24px;position:relative;overflow:hidden}
+header.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .kicker{font-size:12px;letter-spacing:.2em;opacity:.85;margin-bottom:8px}
+.hero h1{font-size:26px;font-weight:700;margin-bottom:10px}
+.hero p{font-size:14px;opacity:.92;max-width:640px}
+.badge-row{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 12px;font-size:12px}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 18px;font-size:14px;cursor:pointer;color:var(--sub);transition:.15s}
+.tab.active{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.panel{display:none}
+.panel.active{display:block}
+.grid{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h2{font-size:16px;margin-bottom:4px}
+.card .hint{font-size:12px;color:var(--sub);margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+label small{font-weight:400;color:var(--sub)}
+input[type=text],input[type=number],select,textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;background:#fbfcfe;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(47,111,178,.25);border-color:var(--blue)}
+textarea{resize:vertical;min-height:64px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.chk{position:relative}
+.chk input{position:absolute;opacity:0}
+.chk span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:13px;color:var(--sub);cursor:pointer;background:#fbfcfe;transition:.15s}
+.chk input:checked+span{background:var(--tag);border-color:var(--blue);color:var(--blue-t,#2f6fb2);font-weight:600}
+.btn{display:inline-block;border:none;border-radius:9px;padding:11px 22px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-d)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--sub)}
+.btn.ghost:hover{border-color:var(--blue);color:var(--blue)}
+.btn.small{padding:6px 14px;font-size:12px}
+.actions{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.report:empty::after{content:"填好左侧信息后点「生成拆解报告」，右侧会输出结构化结果。";display:block;color:var(--sub);font-size:13px;padding:40px 10px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.sec{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px;background:#fff}
+.sec h3{font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sec h3::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--blue);display:inline-block}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tag{background:var(--tag);color:var(--tag-t);border-radius:6px;padding:3px 10px;font-size:12px;font-weight:600}
+.tag.gold{background:#faf3e0;color:#8a6a14}
+.tag.green{background:#e8f5ef;color:var(--green)}
+.tag.red{background:#fbeae7;color:var(--red)}
+.tag.grey{background:#eef1f4;color:var(--sub)}
+.sec p,.sec li{font-size:13.5px;color:#2c3a49}
+.sec ul{padding-left:18px}
+.sec li{margin-bottom:5px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left}
+th{background:#f2f6fa;font-weight:600}
+.good{color:var(--green);font-weight:600}.warn{color:var(--gold);font-weight:600}.bad{color:var(--red);font-weight:600}
+.tpl{background:#f7fafc;border:1px dashed #c9d6e2;border-radius:8px;padding:10px 12px;font-size:13.5px;margin-bottom:8px}
+.tpl b{color:var(--blue-d)}
+.report-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.report-head h2{font-size:17px}
+.muted{color:var(--sub);font-size:12px}
+textarea.prompt{min-height:220px;font-size:12.5px;font-family:ui-monospace,Menlo,monospace;background:#fbfcfe}
+.disclaimer{margin-top:20px;font-size:12px;color:var(--sub);text-align:center}
+.plan-row td:first-child{white-space:nowrap;font-weight:600;color:var(--blue-d)}
+.footer-note{margin-top:16px;font-size:12px;color:var(--sub);line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">AI WORKFLOW TOOL · METHODOLOGY AS PRODUCT</div>
+  <h1>爆款选题拆解助手</h1>
+  <p>把实习期间系统拆解 90+ 个 B站教育区对标账号的方法论，做成可复用的工作流工具。输入一条爆款视频的信息，即刻得到标题钩子判定、选题类型分析、封面公式、数据诊断与可直接套用的选题模板。</p>
+  <div class="badge-row">
+    <span class="badge">B站高考区 / 教育区专用</span>
+    <span class="badge">6 类标题钩子库</span>
+    <span class="badge">8 类选题矩阵</span>
+    <span class="badge">互动率基准诊断</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="decompose">① 拆解一条爆款</button>
+  <button class="tab" data-tab="plan">② 一周选题生成器</button>
+  <button class="tab" data-tab="prompt">③ AI 深度拆解提示词</button>
+</div>
+
+<!-- ============ 模式一：拆解 ============ -->
+<section class="panel active" id="panel-decompose">
+<div class="grid">
+  <div class="card">
+    <h2>输入爆款视频信息</h2>
+    <div class="hint">信息越完整，拆解越准。播放/点赞等数据在 B站创作后台或视频页可直接看到。</div>
+
+    <label>UP主昵称 <small>（选填）</small></label>
+    <input type="text" id="up-name" placeholder="例：某语文区UP主">
+
+    <div class="row2">
+      <div>
+        <label>账号层级</label>
+        <select id="up-tier">
+          <option value="头部">头部（50w+ 粉）</option>
+          <option value="中部" selected>中部（5w-50w 粉）</option>
+          <option value="尾部">尾部 / 新号（&lt;5w 粉）</option>
+        </select>
+      </div>
+      <div>
+        <label>细分赛道</label>
+        <select id="up-track">
+          <option>语文</option><option>数学</option><option>英语</option>
+          <option>其他单科</option><option>全科 / 学习方法</option>
+          <option>志愿填报</option><option>政策资讯</option><option>心态励志</option>
+        </select>
+      </div>
+    </div>
+
+    <label>爆款视频标题 <small>（必填，越完整越好）</small></label>
+    <input type="text" id="v-title" placeholder="例：离高考还剩100天，语文从92到121，我只做对了三件事">
+
+    <label>封面用了哪些元素？<small>（多选）</small></label>
+    <div class="checks" id="cover-checks">
+      <label class="chk"><input type="checkbox" value="大字痛点"><span>大字写痛点/结果</span></label>
+      <label class="chk"><input type="checkbox" value="分数对比"><span>分数对比 / 成绩单</span></label>
+      <label class="chk"><input type="checkbox" value="真人出镜"><span>真人出镜 + 情绪表情</span></label>
+      <label class="chk"><input type="checkbox" value="真题实拍"><span>真题 / 笔记实拍</span></label>
+      <label class="chk"><input type="checkbox" value="倒计时"><span>倒计时 / 时效大字</span></label>
+    </div>
+
+    <div class="row2">
+      <div><label>播放量</label><input type="number" id="v-views" placeholder="如 850000"></div>
+      <div><label>点赞数</label><input type="number" id="v-likes" placeholder="如 42000"></div>
+    </div>
+    <div class="row2">
+      <div><label>投币数</label><input type="number" id="v-coins" placeholder="如 6800"></div>
+      <div><label>收藏数</label><input type="number" id="v-favs" placeholder="如 31000"></div>
+    </div>
+
+    <label>视频前 3 秒怎么开场？<small>（用自己的话描述，选填）</small></label>
+    <textarea id="v-hook" placeholder="例：开头直接放成绩单截图，说'这是我三个月前和现在的语文成绩'"></textarea>
+
+    <div class="actions">
+      <button class="btn primary" id="btn-analyze">生成拆解报告</button>
+      <button class="btn ghost" id="btn-demo">填入示例数据</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="report-head" id="report-head" style="display:none">
+      <h2>拆解报告</h2>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost small" id="btn-copy-report">复制报告</button>
+        <button class="btn ghost small" id="btn-download-report">下载 TXT</button>
+      </div>
+    </div>
+    <div class="report" id="report"></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ 模式二：选题生成 ============ -->
+<section class="panel" id="panel-plan">
+<div class="grid">
+  <div class="card">
+    <h2>生成一周选题表</h2>
+    <div class="hint">按你的账号定位和当前阶段，生成 7 天可执行的选题排期。</div>
+
+    <div class="row2">
+      <div>
+        <label>账号定位</label>
+        <select id="p-track">
+          <option>语文</option><option>数学</option><option>英语</option>
+          <option>全科 / 学习方法</option><option>志愿填报</option><option>政策资讯</option>
+        </select>
+      </div>
+      <div>
+        <label>账号层级</label>
+        <select id="p-tier">
+          <option value="头部">头部</option>
+          <option value="中部" selected>中部</option>
+          <option value="尾部">尾部 / 新号</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div>
+        <label>备考阶段</label>
+        <select id="p-stage">
+          <option>一轮复习（基础期）</option>
+          <option>二轮冲刺（提升期）</option>
+          <option>考前 100 天</option>
+          <option>考前 30 天</option>
+          <option>出分 / 志愿季</option>
+          <option>新学期起步期</option>
+        </select>
+      </div>
+      <div>
+        <label>当前核心目标</label>
+        <select id="p-goal">
+          <option value="涨粉">涨粉（拉新曝光）</option>
+          <option value="转化">引流课程 / 变现</option>
+          <option value="黏性">粉丝黏性（互动）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="btn-plan">生成选题表</button>
+    </div>
+    <div class="footer-note">生成逻辑：干货类选题保底盘（带来搜索流量与收藏），共鸣 / 时效类选题负责破圈，比例随核心目标自动调整。</div>
+  </div>
+
+  <div>
+    <div class="report-head" id="plan-head" style="display:none">
+      <h2>一周选题排期</h2>
+      <button class="btn ghost small" id="btn-copy-plan">复制排期</button>
+    </div>
+    <div class="report" id="plan-report"></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ 模式三：提示词 ============ -->
+<section class="panel" id="panel-prompt">
+<div class="grid">
+  <div class="card">
+    <h2>生成 AI 深度拆解提示词</h2>
+    <div class="hint">把下面生成的提示词复制到任意 AI 对话框（Kimi / 豆包 / DeepSeek 等），再贴上目标视频的标题、数据和你观察到的细节，AI 会按这套方法论输出深度分析。</div>
+
+    <label>要拆解的视频标题</label>
+    <input type="text" id="pt-title" placeholder="粘贴目标爆款视频标题">
+
+    <label>补充观察到的信息<small>（封面、开头、评论区风向等，选填）</small></label>
+    <textarea id="pt-extra" placeholder="例：封面是成绩单对比，开头3秒先亮分数，评论区很多高三学生在问作文模板"></textarea>
+
+    <div class="actions">
+      <button class="btn primary" id="btn-prompt">生成提示词</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="report-head" id="prompt-head" style="display:none">
+      <h2>你的专属提示词</h2>
+      <button class="btn ghost small" id="btn-copy-prompt">复制提示词</button>
+    </div>
+    <div id="prompt-output"></div>
+  </div>
+</div>
+</section>
+
+<p class="disclaimer">方法论来源于真实的对标账号拆解实践 · 互动率基准为教育区经验值，仅供决策参考 · © 曾稚丹 · 作品集配套 AI 工具</p>
+</div>
+
+<script>
+/* ================= 方法论知识库 ================= */
+const HOOKS = [
+  {name:"数字承诺型", color:"green", re:/\d+\s*天|\d+\s*分|从\d+\s*到|\d+\s*个|\d+\s*条|\d+\s*招|\d+\s*步|还剩\d+/,
+   note:"数字降低理解成本、承诺明确收益，是最稳的钩子。套用公式：【数字时间/数字结果】+【具体动作】。"},
+  {name:"时效紧迫型", color:"gold", re:/离高考|还剩|最后|倒计时|今年|新高考|刚刚|最新|马上|出分/,
+   note:"借高考节点制造紧迫感，天然带搜索流量。注意时效内容要在节点前 2-4 周布局。"},
+  {name:"结果背书型", color:"green", re:/逆袭|清北|985|211|一本|上岸|满分|年级第|从\d+\s*到\d+/,
+   note:"用结果证明方法可信，是教育区转化率最高的钩子。中部账号用'真实小逆袭'比'清北神话'更可信。"},
+  {name:"悬念反问型", color:"", re:/吗[？?]|到底|为什么|凭什么|竟然|居然|怎么会/,
+   note:"制造信息缺口拉动点击。注意反问后正文必须接住答案，否则互动率反而下降。"},
+  {name:"反常识型", color:"gold", re:/千万别|不要|其实|真相|误区|陷阱|反而|越.*越|没人告诉你|劝你|后悔/,
+   note:"打破默认认知，争议性强、评论区容易活跃。适合中部账号破圈，但观点要站得住。"},
+  {name:"身份共鸣型", color:"", re:/高三|高考生|复读|艺考生|家长|初三|你们|你是不是|你有没有/,
+   note:"直接点名目标人群，精准筛选受众。涨粉效率不高但粉丝黏性和转化最好，适合引流课。"}
+];
+const TOPICS = [
+  {name:"提分干货", re:/提分|技巧|方法|套路|模板|答题|蒙题|秒杀|公式|满分/, compete:"竞争最激烈，靠细分角度取胜", advice:"切'具体分数段+具体题型'的长尾场景，如'语文90-100分怎么上110'，头部看不上、中部刚好接得住。"},
+  {name:"真题拆解", re:/真题|试卷|解析|一卷|二卷|新高考卷|这套题/, compete:"时效性强，节点流量集中", advice:"紧跟考试节点（模考、联考、高考）24-72 小时内出解析，搜包流量最大；常考题型可以做成常青系列。"},
+  {name:"政策资讯解读", re:/政策|改革|一分一段|分数线|招生|录取|通知|新规/, compete:"比拼速度与准确度", advice:"政策发布当天出'3分钟讲清楚'速读版，中部账号拼不过官媒但可以做'对普通考生意味着什么'的翻译视角。"},
+  {name:"志愿填报", re:/志愿|填报|专业|院校|大学|冲稳保|滑档/, compete:"季节性极强（出分季爆发）", advice:"出分季前 2 个月开始铺'专业避坑''城市vs学校'类选题蓄粉，出分周集中爆发。"},
+  {name:"时间规划", re:/规划|计划|安排|倒计时|冲刺|还剩|作息|一轮|二轮/, compete:"需求刚性但同质化重", advice:"用「可直接抄走」思维做：可保存的表格、清单、打卡模板，把收藏率做上去。"},
+  {name:"心态 / 励志共鸣", re:/心态|焦虑|崩溃|坚持|故事|逆袭|成绩|压力大|想放弃/, compete:"破圈利器，涨泛粉", advice:"真人叙事+具体细节最可信；注意这类选题粉丝画像偏泛，占比建议不超过 20%。"},
+  {name:"知识点讲解", re:/文言文|作文|阅读|古诗|函数|语法|单词|阅读理解|完形/, compete:"常青流量，搜索占比高", advice:"标题埋知识点关键词吃搜索流量，做成系列（如'高考语文 20 个高频文言实词'），长期稳定出量。"},
+  {name:"资源 / 工具盘点", re:/推荐|资源|网站|App|APP|书|资料|盘点|合集/, compete:"收藏率高，容易被搬运", advice:"'前3秒给出全部清单框架'，正文展开讲使用场景；合集类记得引导收藏，收藏数据会反哺推荐。"}
+];
+const BENCH = {
+  like:{good:5, ok:2},            // 点赞率 %
+  fav:{good:2.5, ok:1},           // 收藏率 %
+  favRatio:{good:.6, ok:.35},     // 收藏/点赞
+  coin:{good:.4, ok:.15},         // 硬币率 %
+  total:{good:6, ok:3.5}          // 综合互动率 %
+};
+const STAGE_MIX = {
+  "一轮复习（基础期）":{dry:5,emo:1,hot:1},
+  "二轮冲刺（提升期）":{dry:4,emo:1,hot:2},
+  "考前 100 天":{dry:4,emo:2,hot:1},
+  "考前 30 天":{dry:3,emo:2,hot:2},
+  "出分 / 志愿季":{dry:2,emo:1,hot:4},
+  "新学期起步期":{dry:4,emo:2,hot:1}
+};
+const TITLE_TPL = {
+  dry:["{阶段}还剩{N}天，{科目}从{X}分提到{Y}分，我只做对了{K}件事","{科目}{题型}还丢分？90%的人栽在这{K}个坑上（附{科目}提分清单）","把{科目}从{X}提到{Y}的方法，其实只有一套模板"],
+  emo:["一模没考好的高三生，先别急着否定自己（{科目}老师的真心话）","高三最后{N}天，我看着{N2}个学生从崩溃到上岸","分数之外，高三教会我的{K}件事"],
+  hot:["{年份}高考{科目}{变化点}解读：对普通考生意味着什么？","出分了！{科目}({卷别})难度实测 + 逐题解析","离高考还剩{N}天，这{K}件事再不做真的来不及了"]
+};
+const HOOK_SCRIPT = {
+  "提分干货":"前3秒先亮结果（成绩单/分数变化），再抛'很多人问我怎么做到的'，3秒内出现具体数字。",
+  "真题拆解":"前3秒直接给试卷特写+'这套题最后两道大题，90%的人会丢分'，制造信息缺口。",
+  "心态 / 励志共鸣":"前3秒用真实场景代替说教：凌晨的书桌、批改过的试卷堆，配一句自白式文案。",
+  "政策资讯解读":"前3秒给出结论+'3分钟讲清楚，看完你就知道该怎么办'，先给确定性。",
+  "志愿填报":"前3秒抛反常识结论+'这个专业我劝你报之前先看完这30秒'。",
+  "时间规划":"前3秒展示完整计划表成品，'这表格我整理了一晚上，你们直接抄'。",
+  "知识点讲解":"前3秒先给易错题干+'这道题正确率只有31%，你会吗'。",
+  "资源 / 工具盘点":"前3秒展示全部清单封面+'这{N}个网站够你用到高考'，先给全貌再展开。"
+};
+const fmt=n=>n.toLocaleString('zh-CN');
+const rate=(a,b)=>b>0?(a/b*100):0;
+function level(v,ok,good){ if(v>=good) return ["good","优秀"]; if(v>=ok) return ["warn","良好"]; return ["bad","待提升"]; }
+
+/* ================= Tab 切换 ================= */
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  document.getElementById('panel-'+t.dataset.tab).classList.add('active');
+}));
+
+/* ================= 模式一：拆解 ================= */
+let lastReportText="";
+document.getElementById('btn-demo').addEventListener('click',()=>{
+  document.getElementById('up-name').value='示例：某语文区头部UP主';
+  document.getElementById('up-tier').value='头部';
+  document.getElementById('up-track').value='语文';
+  document.getElementById('v-title').value='离高考还剩100天，语文从92到121，我只做对了三件事';
+  document.getElementById('v-views').value=850000;
+  document.getElementById('v-likes').value=42000;
+  document.getElementById('v-coins').value=6800;
+  document.getElementById('v-favs').value=31000;
+  document.getElementById('v-hook').value='开头直接放成绩单截图：这是我三个月前和现在的语文成绩';
+  document.querySelectorAll('#cover-checks input').forEach(c=>c.checked=['大字痛点','分数对比','真人出镜'].includes(c.value));
+});
+
+function classify(text,list){
+  const hits=[];
+  for(const item of list){ if(item.re.test(text)) hits.push(item); }
+  return hits;
+}
+function renderReport(){
+  const title=document.getElementById('v-title').value.trim();
+  const views=+document.getElementById('v-views').value||0;
+  const likes=+document.getElementById('v-likes').value||0;
+  const coins=+document.getElementById('v-coins').value||0;
+  const favs=+document.getElementById('v-favs').value||0;
+  if(!title){ alert('请先填写爆款视频标题'); return; }
+  const tier=document.getElementById('up-tier').value;
+  const track=document.getElementById('up-track').value;
+  const upname=document.getElementById('up-name').value.trim()||'未填写';
+  const hookDesc=document.getElementById('v-hook').value.trim();
+  const covers=[...document.querySelectorAll('#cover-checks input:checked')].map(c=>c.value);
+
+  const hookHits=classify(title,HOOKS);
+  const topicHits=classify(title,TOPICS);
+  const primary=topicHits[0]||null;
+
+  /* 数据诊断 */
+  let dataHtml='';
+  if(views>0&&likes>0){
+    const lr=rate(likes,views), fr=rate(favs,views), cr=rate(coins,views);
+    const ratio=likes>0?favs/likes:0, tot=rate(likes+coins+favs,views);
+    const row=(name,v,unit,b,tip)=>{const[cls,lab]=level(v,b.ok,b.good);
+      const suffix=unit==='x'?'':'%';
+      return `<tr><td>${name}</td><td><b>${v.toFixed(unit==='x'?2:1)}${unit}</b></td><td class="${cls}">${lab}（基准 ≥${b.ok}${suffix}，优秀 ≥${b.good}${suffix}）</td><td>${tip}</td></tr>`;};
+    dataHtml=`<div class="sec"><h3>④ 数据诊断（对标教育区经验基准）</h3><table>
+      <tr><th>指标</th><th>实际值</th><th>评级</th><th>解读</th></tr>
+      ${row('点赞率',lr,'%',BENCH.like,'基础人气指标，低于 2% 通常是标题过度承诺或内容没接住')}
+      ${row('收藏率',fr,'%',BENCH.fav, fr>=BENCH.fav.good?'实用价值被认可，适合沉淀系列课':'干货类视频收藏是核心指标，建议加强"可保存的清单/模板"感')}
+      ${row('硬币率',cr,'%',BENCH.coin, cr>=BENCH.coin.good?'粉丝黏性强，是账号质量的硬信号':'硬币偏低说明粉丝认同感不足，需加强人格化内容')}
+      ${row('收藏/点赞',ratio,'x',BENCH.favRatio, ratio>=BENCH.favRatio.good?'收藏超过点赞一半：强工具属性，适合做成常青系列':'互动偏情绪型，涨粉好但沉淀弱')}
+      ${row('综合互动率',tot,'%',BENCH.total,'(赞+币+藏)/播放，教育区综合质量线')}
+    </table></div>`;
+  }
+
+  /* 可复用产出 */
+  const subject=track==='全科 / 学习方法'?'学习':track;
+  const chosen = primary&&primary.name.includes('心态')?TITLE_TPL.emo : primary&&(primary.name.includes('政策')||primary.name.includes('真题')||primary.name.includes('志愿'))?TITLE_TPL.hot : TITLE_TPL.dry;
+  const fill=s=>s.replace('{阶段}','考前').replace('{N}','100').replace('{N2}','30').replace('{X}','92').replace('{Y}','121').replace('{K}','3').replace('{科目}',subject).replace('{题型}','大题').replace('{年份}',String(new Date().getFullYear()+1)).replace('{变化点}','新变化').replace('{卷别}','新课标卷');
+  const rewrites=chosen.map((s,i)=>fill(s));
+  const reusableHtml=`<div class="sec"><h3>⑤ 可复用产出</h3>
+    <p style="margin-bottom:8px"><b>改写成自己账号可用的标题（套用本条命中的钩子结构）：</b></p>
+    ${rewrites.map(s=>`<div class="tpl">${s}</div>`).join('')}
+    <p style="margin:10px 0 6px"><b>封面要素清单（照做即可）：</b></p>
+    <ul>${(covers.length?covers:['大字痛点（未勾选，默认建议）']).map(c=>`<li>${c}：保证手机端缩略图上大字不超过 8 个字，颜色对比拉满</li>`).join('')}</ul>
+    <p style="margin:10px 0 6px"><b>前 3 秒钩子脚本建议：</b></p>
+    <div class="tpl">${primary?HOOK_SCRIPT[primary.name]||'前3秒直接给出观众最想要的结果画面，再展开过程。':'前3秒直接给出观众最想要的结果画面，再展开过程。'}${hookDesc?`<br><span style="color:#5b6b7c;font-size:12px">（你填写的实际开场：「${hookDesc}」—— ${hookDesc.length>0?'与建议对照，看是否在3秒内出现了结果或信息缺口。':''}）</span>`:''}</div>
+    <p style="margin:10px 0 6px"><b>层级策略提醒（${tier}账号）：</b></p>
+    <p>${tier==='头部'?'头部账号选题可偏品牌化+时效热点，标题可以埋账号IP词，观众是冲着人来的；拆解这条爆款时重点学它的「信任感」而不是选题角度。':tier==='中部'?'中部账号最适合切细分痛点长尾选题：头部没覆盖到的具体分数段、具体题型、具体场景，竞争小、转化准。这条爆款的角度可以直接降维到细分场景复用。':'尾部/新号优先蹭时效+锁定具体人群（如"数学90分段"），先做搜索流量和精准粉，不要硬碰头部的品牌型选题。'}</p>
+  </div>`;
+
+  const hookHtml=hookHits.length?hookHits.map(h=>`<span class="tag ${h.color}">${h.name}</span>`).join(''):'<span class="tag grey">未命中典型钩子（标题偏平，可参考下方模板加强）</span>';
+  const topicHtml=topicHits.length?topicHits.map(t=>`<span class="tag ${t.color}">${t.name}</span>`).join(''):'<span class="tag grey">标题信息不足以判定选题类型</span>';
+
+  const reportHtml=`
+  <div class="sec"><h3>① 标题钩子拆解</h3>
+    <div class="tags">${hookHtml}</div>
+    ${hookHits.map(h=>`<p style="margin-bottom:6px"><b>${h.name}</b>：${h.note}</p>`).join('')}
+    <p style="margin-top:8px;color:#5b6b7c;font-size:12.5px">命中 ${hookHits.length} 类钩子。爆款标题通常是「2 类钩子叠加」：一个给动力（数字/结果），一个给理由（时效/反常识）。</p>
+  </div>
+  <div class="sec"><h3>② 选题类型判定</h3>
+    <div class="tags">${topicHtml}</div>
+    ${primary?`<p><b>${primary.name}</b> ｜ 竞争格局：${primary.compete}</p><p style="margin-top:6px">${primary.advice}</p>`:'<p>请补充更完整的标题信息。</p>'}
+  </div>
+  <div class="sec"><h3>③ 封面公式判定</h3>
+    <div class="tags">${covers.length?covers.map(c=>`<span class="tag">${c}</span>`).join(''):'<span class="tag grey">未填写封面元素</span>'}</div>
+    <p>${covers.includes('分数对比')?'分数对比封面是教育区转化率最高的封面类型，配合真实成绩单可信度更高。':''}${covers.includes('大字痛点')?'大字痛点封面决定点击率下限，建议主文案控制在 8 字内、直接引用目标人群的原话。':''}${covers.includes('真人出镜')?'真人出镜强化人格信任，利于涨粉与课程转化；纯图文封面更适合工具盘点类。':''}${covers.includes('倒计时')?'倒计时类封面自带时效流量，注意节点后及时更换，避免过期感。':''}${covers.includes('真题实拍')?'真题实拍类封面搜索场景点击好，适合真题拆解与干货讲解。':''}${!covers.length?'勾选封面元素后，这里会给出每类元素的作用分析和组合建议。':''}</p>
+  </div>
+  ${dataHtml}
+  ${reusableHtml}`;
+
+  document.getElementById('report-head').style.display='flex';
+  document.getElementById('report').innerHTML=reportHtml;
+
+  /* 纯文本版 */
+  const text2=`【爆款选题拆解报告】
+UP主：${upname}（${tier} · ${track}赛道）
+视频标题：${title}
+────────────────
+① 标题钩子：${hookHits.map(h=>h.name).join(' / ')||'未命中典型钩子'}
+${hookHits.map(h=>'  · '+h.name+'：'+h.note).join('\n')}
+② 选题类型：${topicHits.map(t=>t.name).join(' / ')||'待补充'}
+${primary?'  · 竞争格局：'+primary.compete+'\n  · 建议：'+primary.advice:''}
+③ 封面元素：${covers.join(' + ')||'未填写'}
+${views>0&&likes>0?`④ 数据诊断
+  点赞率 ${rate(likes,views).toFixed(1)}% ｜ 收藏率 ${rate(favs,views).toFixed(1)}% ｜ 硬币率 ${rate(coins,views).toFixed(1)}%
+  综合(赞+币+藏)/播放 ${rate(likes+coins+favs,views).toFixed(1)}%（教育区优秀线 ≥6%）
+  收藏/点赞 ${(favs/Math.max(likes,1)).toFixed(2)}`:'④ 数据诊断：未填写播放数据，跳过'}
+⑤ 可复用标题模板
+${rewrites.map((s,i)=>'  '+String(i+1)+'. '+s).join('\n')}
+  封面要素：${covers.join('、')||'大字痛点 + 分数对比（建议）'}
+  前3秒钩子：${primary?HOOK_SCRIPT[primary.name]||'先给结果，再展开过程':'先给结果，再展开过程'}
+────────────────
+工具：爆款选题拆解助手 · 曾稚丹`;
+  lastReportText=text2;
+}
+
+document.getElementById('btn-analyze').addEventListener('click',renderReport);
+document.getElementById('btn-copy-report').addEventListener('click',()=>{
+  navigator.clipboard.writeText(lastReportText).then(()=>{const b=document.getElementById('btn-copy-report');b.textContent='已复制 ✓';setTimeout(()=>b.textContent='复制报告',1500);});
+});
+document.getElementById('btn-download-report').addEventListener('click',()=>{
+  const blob=new Blob([lastReportText],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='爆款拆解报告.txt';a.click();
+});
+
+/* ================= 模式二：选题生成 ================= */
+let lastPlanText="";
+document.getElementById('btn-plan').addEventListener('click',()=>{
+  const track=document.getElementById('p-track').value;
+  const tier=document.getElementById('p-tier').value;
+  const stage=document.getElementById('p-stage').value;
+  const goal=document.getElementById('p-goal').value;
+  const mix=STAGE_MIX[stage]||STAGE_MIX["考前 100 天"];
+  const subject=track==='全科 / 学习方法'?'学习':track;
+  const year=String(new Date().getFullYear()+1);
+  const days=['周一','周二','周三','周四','周五','周六','周日'];
+  const pool=[];
+  const fill=s=>s.replace('{阶段}',stage.includes('100')?'考前':stage.replace(/（.*）/,'')).replace('{N}','100').replace('{N2}','30').replace('{X}','92').replace('{Y}','121').replace('{K}','3').replace('{科目}',subject).replace('{题型}','大题').replace('{年份}',year).replace('{变化点}','新变化').replace('{卷别}','新课标卷');
+  const push=(type,tpl)=>pool.push({type,tpl});
+  for(let i=0;i<mix.dry;i++) push('干货',TITLE_TPL.dry[i%3]);
+  for(let i=0;i<mix.emo;i++) push('共鸣',TITLE_TPL.emo[i%3]);
+  for(let i=0;i<mix.hot;i++) push('时效',TITLE_TPL.hot[i%3]);
+  /* 目标微调 */
+  const strategy={
+    涨粉:'目标为涨粉：干货选题往「具体分数段人群」切，保证搜索拉新；共鸣选题控制在 1-2 条用于破圈。',
+    转化:'目标为引流转化：干货选题收口到「你的课程能解决的问题」，共鸣选题承担信任铺垫；每周至少 1 条直讲课程价值的选题。',
+    黏性:'目标为粉丝黏性：增加真人出镜与答疑类选题，评论区运营优先于选题爆发。'
+  }[goal];
+  const tierNote={
+    头部:'头部账号：选题带品牌词、做大专题；小选题交给矩阵号或切片。',
+    中部:'中部账号：每条选题都要锁定一个具体细分人群（分数段/题型/场景），避免和头部正面竞争。',
+    尾部:'尾部/新号：优先蹭时效节点和搜索词，标题前置具体人群关键词，先做精准粉。'
+  }[tier];
+  let rows='';
+  pool.slice(0,7).forEach((p,i)=>{
+    rows+=`<tr class="plan-row"><td>${days[i]}</td><td><span class="tag ${p.type==='干货'?'green':p.type==='共鸣'?'gold':''}">${p.type}</span></td><td>${fill(p.tpl)}</td></tr>`;
+  });
+  const text2=`【一周选题排期】${track} · ${tier} · ${stage} · 目标：${goal}
+${days.map((d,i)=>{const p=pool[i];return p?`${d}（${p.type}）：${fill(p.tpl)}`:'';}).filter(Boolean).join('\n')}
+策略：${strategy}\n层级提醒：${tierNote}`;
+  lastPlanText=text2;
+  document.getElementById('plan-head').style.display='flex';
+  document.getElementById('plan-report').innerHTML=`
+  <div class="sec"><h3>排期表（${track} · ${stage} · 目标：${goal}）</h3>
+    <table><tr><th>时间</th><th>类型</th><th>选题（填空式，改成你的真实数据即可用）</th></tr>${rows}</table>
+  </div>
+  <div class="sec"><h3>本周策略</h3><p>${strategy}</p><p style="margin-top:6px">${tierNote}</p></div>`;
+});
+document.getElementById('btn-copy-plan').addEventListener('click',()=>{
+  navigator.clipboard.writeText(lastPlanText).then(()=>{const b=document.getElementById('btn-copy-plan');b.textContent='已复制 ✓';setTimeout(()=>b.textContent='复制排期',1500);});
+});
+
+/* ================= 模式三：提示词 ================= */
+let lastPrompt="";
+document.getElementById('btn-prompt').addEventListener('click',()=>{
+  const title=document.getElementById('pt-title').value.trim()||'（在此粘贴目标爆款视频标题）';
+  const extra=document.getElementById('pt-extra').value.trim()||'（补充你观察到的封面、开头、评论区等信息）';
+  lastPrompt=`你是一位深耕 B 站教育区（高考赛道）的资深内容操盘手。请按以下方法论框架，对这条爆款视频做结构化拆解：
+
+【待拆解视频】
+标题：${title}
+补充观察：${extra}
+
+【拆解框架】
+1. 标题钩子判定——从以下 6 类中判断命中了哪几类，并说明每类的实现方式：
+   数字承诺型（数字降低理解成本+承诺收益）／时效紧迫型（高考节点紧迫感）／结果背书型（逆袭、分数变化、院校层级）／悬念反问型（信息缺口）／反常识型（打破默认认知、争议拉互动）／身份共鸣型（直接点名目标人群）。
+2. 选题类型判定——判断属于哪类并给出该类在高考区的竞争格局与打法：提分干货／真题拆解／政策资讯解读／志愿填报／时间规划／心态励志共鸣／知识点讲解／资源工具盘点。
+3. 封面与开场——根据补充信息推断封面公式（大字痛点／分数对比／真人出镜+情绪／真题实拍／倒计时），并评价前 3 秒钩子是否在 3 秒内给出了结果或信息缺口。
+4. 数据诊断——若我提供了播放/点赞/投币/收藏，请按教育区经验基准评估：点赞率≥5% 优秀；收藏率≥2.5% 说明实用性强；收藏/点赞≥0.6 说明强工具属性；综合互动率≥6% 为优秀线。并诊断这条内容是"涨粉型"还是"沉淀型"。
+5. 可复用产出——为我（中部体量的${'${赛道}'}账号）产出：① 3 条套用同款钩子结构的改写标题；② 封面要素清单；③ 前 3 秒脚本；④ 基于账号层级的差异化建议（中部账号应切细分痛点长尾选题，避免与头部正面竞争）。
+
+请用结构化分点输出，结论要具体可执行，不要泛泛而谈。`;
+  document.getElementById('prompt-head').style.display='flex';
+  document.getElementById('prompt-output').innerHTML=`
+  <div class="sec" style="padding:14px">
+    <textarea class="prompt" id="prompt-area" readonly>${lastPrompt}</textarea>
+    <div class="muted" style="margin-top:8px">使用方法：复制全部内容 → 打开任意 AI 对话框粘贴发送 → 再补充视频链接或截图，AI 会按这套方法论输出深度拆解。</div>
+  </div>`;
+});
+document.getElementById('btn-copy-prompt').addEventListener('click',()=>{
+  navigator.clipboard.writeText(lastPrompt).then(()=>{const b=document.getElementById('btn-copy-prompt');b.textContent='已复制 ✓';setTimeout(()=>b.textContent='复制提示词',1500);});
+});
+</script>
+</body>
+</html>
